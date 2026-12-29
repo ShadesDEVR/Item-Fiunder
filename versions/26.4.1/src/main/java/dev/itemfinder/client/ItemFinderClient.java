@@ -2,7 +2,7 @@ package dev.itemfinder.client;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -10,7 +10,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.lwjgl.glfw.GLFW;
 import java.util.*;
 
 public final class ItemFinderClient implements ClientModInitializer {
@@ -26,10 +25,10 @@ public final class ItemFinderClient implements ClientModInitializer {
     private static long activeScanChunk = Long.MIN_VALUE;
 
     @Override public void onInitializeClient() {
-        openKey = KeyBindingHelper.registerKeyMapping(new KeyMapping("key.itemfinder.open", InputConstants.Type.KEYBOARD, GLFW.GLFW_KEY_EQUAL, CATEGORY));
+        openKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.itemfinder.open", InputConstants.Type.KEYBOARD, 61, CATEGORY));
         ItemFinderWorldRenderer.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openKey.consumeClick()) client.setScreen(new ItemFinderScreen());
+            while (openKey.consumeClick()) client.gui.setScreen(new ItemFinderScreen());
             if (client.level == null || client.player == null) { resetWorldState(); return; }
             if (query.isBlank()) return;
             refreshTicks++;
