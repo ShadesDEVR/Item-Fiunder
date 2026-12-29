@@ -166,11 +166,34 @@ public final class ItemFinderClient implements ClientModInitializer {
         return false;
     }
     private static String variantName(Entity entity){
-        for(String methodName:new String[]{"getVariant","getColor","getPattern"}){
+        // Variant/color getters differ between entity classes and mappings. Try public
+        // inherited methods first, then declared methods, and prefer serialized enum names.
+        for(String methodName:new String[]{"getVariant","getColor","getPattern","getDyeColor"}){
             try{
-                var method=entity.getClass().getMethod(methodName);
+                java.lang.reflect.Method method=null;
+                try{method=entity.getClass().getMethod(methodName);}
+                catch(NoSuchMethodException missing){
+                    Class<?> type=entity.getClass();
+                    while(type!=null&&method==null){
+                        try{method=type.getDeclaredMethod(methodName);}
+                        catch(NoSuchMethodException ignored){type=type.getSuperclass();}
+                    }
+                }
+                if(method==null)continue;
+                method.setAccessible(true);
                 Object value=method.invoke(entity);
-                if(value!=null)return value.toString().toLowerCase(Locale.ROOT);
+                if(value==null)continue;
+                try{
+                    var serialized=value.getClass().getMethod("getSerializedName");
+                    Object name=serialized.invoke(value);
+                    if(name!=null)return name.toString().toLowerCase(Locale.ROOT);
+                }catch(ReflectiveOperationException|RuntimeException ignored){}
+                try{
+                    var name=value.getClass().getMethod("getName");
+                    Object result=name.invoke(value);
+                    if(result!=null)return result.toString().toLowerCase(Locale.ROOT);
+                }catch(ReflectiveOperationException|RuntimeException ignored){}
+                return value.toString().toLowerCase(Locale.ROOT);
             }catch(ReflectiveOperationException|RuntimeException ignored){}
         }
         return "";
@@ -187,6 +210,8 @@ public final class ItemFinderClient implements ClientModInitializer {
         if(v.contains("red"))return 0xFFFF4545;
         if(v.contains("green"))return 0xFF54D66B;
         if(v.contains("gray")||v.contains("grey"))return 0xFF9AA3AD;
+        if(v.contains("purple")||v.contains("magenta"))return 0xFFB56CFF;
+        if(v.contains("orange"))return 0xFFFF9638;
         return OUTLINE_COLORS[outlineColorIndex];
     }
     static int entityColor(Entity entity){return variantColor(entity);}
