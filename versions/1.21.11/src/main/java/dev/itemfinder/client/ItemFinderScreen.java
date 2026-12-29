@@ -33,15 +33,22 @@ public final class ItemFinderScreen extends Screen{
         String[] tabs={"ALL","BLOCKS","DROPS","ENTITIES"};
         for(int i=0;i<4;i++){int tx=x+18+i*90;boolean active=ItemFinderClient.filter().label().equals(tabs[i]);
             g.fill(tx,y+91,tx+82,y+113,active?0xFF176B6A:0xFF1B2B3C);text(g,tabs[i],tx+22,y+98,active?0xFFFFFFFF:0xFF91A8BD);}
-        button(g,"SELECT ALL",x+18,y+120,90,24,0xFF244054);
-        button(g,"CLEAR",x+114,y+120,66,24,0xFF244054);
-        button(g,ItemFinderClient.highlightsEnabled()?"HIGHLIGHTS ON":"HIGHLIGHTS OFF",x+188,y+120,132,24,
+        button(g,"SELECT ALL",x+18,y+120,80,24,0xFF244054);
+        button(g,"CLEAR SEL",x+104,y+120,78,24,0xFF244054);
+        button(g,"CLEAR SEARCH",x+188,y+120,92,24,0xFF5B3943);
+        button(g,ItemFinderClient.highlightsEnabled()?"HIGHLIGHTS ON":"HIGHLIGHTS OFF",x+286,y+120,106,24,
             ItemFinderClient.highlightsEnabled()?0xFF176B6A:0xFF5B3943);
-        text(g,ItemFinderClient.selectedCount()+" selected",x+332,y+128,0xFF8EA8C2);
-        g.fill(x+18,y+151,x+w-18,y+152,0xFF304357);
-        text(g,"MATCHES",x+20,y+157,0xFF7F9AB4);text(g,"COORDINATES",x+w-160,y+157,0xFF7F9AB4);
+        button(g,"COLOR: "+ItemFinderClient.outlineColorName(),x+398,y+120,84,24,0xFF244054);
+        text(g,"QUICK CATALOG",x+20,y+157,0xFF7F9AB4);
+        button(g,"ORES",x+112,y+151,66,24,0xFF244054);
+        button(g,"STORAGE",x+183,y+151,76,24,0xFF244054);
+        button(g,"REDSTONE",x+264,y+151,82,24,0xFF244054);
+        button(g,"MOBS",x+351,y+151,62,24,0xFF244054);
+        button(g,"ANIMALS",x+418,y+151,64,24,0xFF244054);
+        g.fill(x+18,y+181,x+w-18,y+182,0xFF304357);
+        text(g,"MATCHES",x+20,y+188,0xFF7F9AB4);text(g,"COORDINATES",x+w-160,y+188,0xFF7F9AB4);
         List<ItemFinderClient.SearchResult> rs=ItemFinderClient.results();
-        int top=y+174,visible=Math.min(7,Math.max(0,(h-214)/RH));
+        int top=y+204,visible=Math.min(6,Math.max(0,(h-244)/RH));
         if(rs.isEmpty()){
             String status=ItemFinderClient.filter()==ItemFinderClient.SearchFilter.ENTITIES
                 ?"Showing loaded mobs and entities. Search a name to filter."
@@ -74,13 +81,26 @@ public final class ItemFinderScreen extends Screen{
                 return true;
             }
             if(my>=y+120&&my<=y+144){
-                if(mx>=x+18&&mx<=x+108)ItemFinderClient.selectAll();
-                else if(mx>=x+114&&mx<=x+180)ItemFinderClient.clearSelection();
-                else if(mx>=x+188&&mx<=x+320)ItemFinderClient.toggleHighlights();
+                if(mx>=x+18&&mx<=x+98)ItemFinderClient.selectAll();
+                else if(mx>=x+104&&mx<=x+182)ItemFinderClient.clearSelection();
+                else if(mx>=x+188&&mx<=x+280){
+                    ItemFinderClient.clearSearch();if(searchBox!=null)searchBox.setValue("");
+                }else if(mx>=x+286&&mx<=x+392)ItemFinderClient.toggleHighlights();
+                else if(mx>=x+398&&mx<=x+482)ItemFinderClient.cycleOutlineColor();
                 return true;
             }
-            int top=y+174;
-            if(mx>=x+18&&mx<=x+w-18&&my>=top){
+            if(my>=y+151&&my<=y+175){
+                String preset=null;
+                if(mx>=x+112&&mx<=x+178)preset="diamond,emerald,iron,gold,ancient_debris";
+                else if(mx>=x+183&&mx<=x+259)preset="chest,barrel,shulker";
+                else if(mx>=x+264&&mx<=x+346)preset="redstone,hopper,dispenser,observer";
+                else if(mx>=x+351&&mx<=x+413)preset="zombie,skeleton,creeper,spider";
+                else if(mx>=x+418&&mx<=x+482)preset="cow,pig,sheep,chicken,horse";
+                if(preset!=null&&searchBox!=null)searchBox.setValue(preset);
+                return true;
+            }
+            int top=y+204;
+            if(mx>=x+18&&mx<=x+w-18&&my>=top&&my<y+h-34){
                 int index=scroll+(int)((my-top)/RH);List<ItemFinderClient.SearchResult> rs=ItemFinderClient.results();
                 if(index>=0&&index<rs.size())ItemFinderClient.toggleSelection(rs.get(index));
                 return true;
@@ -89,7 +109,7 @@ public final class ItemFinderScreen extends Screen{
         return super.mouseClicked(click,doubleClick);
     }
     @Override public boolean mouseScrolled(double mx,double my,double h,double v){
-        int max=Math.max(0,ItemFinderClient.results().size()-7);
+        int max=Math.max(0,ItemFinderClient.results().size()-6);
         scroll=Math.max(0,Math.min(max,scroll-(int)Math.signum(v)*3));return true;
     }
 }
