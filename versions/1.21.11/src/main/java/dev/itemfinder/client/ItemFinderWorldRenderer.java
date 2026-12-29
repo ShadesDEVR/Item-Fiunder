@@ -67,7 +67,7 @@ public final class ItemFinderWorldRenderer {
         for (var pos : ItemFinderClient.renderTargets()) {
             double distanceSq = pos.distToCenterSqr(player);
             if (distanceSq > 256.0 * 256.0) continue;
-            float r = 0.15f, g = 0.95f, b = 0.35f;
+            float r = ItemFinderClient.outlineRed(), g = ItemFinderClient.outlineGreen(), b = ItemFinderClient.outlineBlue();
             addBox(pose, buffer, pos.getX(), pos.getY(), pos.getZ(),
                     pos.getX()+1, pos.getY()+1, pos.getZ()+1, r, g, b, 0.13f);
             float t = 0.035f;
@@ -87,14 +87,14 @@ public final class ItemFinderWorldRenderer {
             AABB box=entity.getBoundingBox().inflate(0.045);
             float x1=(float)box.minX,y1=(float)box.minY,z1=(float)box.minZ,x2=(float)box.maxX,y2=(float)box.maxY,z2=(float)box.maxZ,t=0.035f;
             addBox(pose,buffer,x1,y1,z1,x2,y2,z2,1f,0.38f,0.08f,0.14f);
-            addBox(pose,buffer,x1,y1,z1,x2,y1+t,z1+t,1f,0.48f,0.12f,0.98f);
-            addBox(pose,buffer,x1,y2-t,z1,x2,y2,z1+t,1f,0.48f,0.12f,0.98f);
-            addBox(pose,buffer,x1,y1,z2-t,x2,y1+t,z2,1f,0.48f,0.12f,0.98f);
-            addBox(pose,buffer,x1,y2-t,z2-t,x2,y2,z2,1f,0.48f,0.12f,0.98f);
-            addBox(pose,buffer,x1,y1,z1,x1+t,y2,z1+t,1f,0.48f,0.12f,0.98f);
-            addBox(pose,buffer,x2-t,y1,z1,x2,y2,z1+t,1f,0.48f,0.12f,0.98f);
-            addBox(pose,buffer,x1,y1,z2-t,x1+t,y2,z2,1f,0.48f,0.12f,0.98f);
-            addBox(pose,buffer,x2-t,y1,z2-t,x2,y2,z2,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x1,y1,z1,x2,y1+t,z1+t,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
+            addBox(pose,buffer,x1,y2-t,z1,x2,y2,z1+t,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
+            addBox(pose,buffer,x1,y1,z2-t,x2,y1+t,z2,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
+            addBox(pose,buffer,x1,y2-t,z2-t,x2,y2,z2,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
+            addBox(pose,buffer,x1,y1,z1,x1+t,y2,z1+t,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
+            addBox(pose,buffer,x2-t,y1,z1,x2,y2,z1+t,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
+            addBox(pose,buffer,x1,y1,z2-t,x1+t,y2,z2,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
+            addBox(pose,buffer,x2-t,y1,z2-t,x2,y2,z2,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
         }
         var target = ItemFinderClient.radarTarget();
         if (target != null) {
