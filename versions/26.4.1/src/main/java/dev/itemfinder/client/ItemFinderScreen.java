@@ -1,7 +1,7 @@
 package dev.itemfinder.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.Click;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -51,7 +51,7 @@ public final class ItemFinderScreen extends Screen {
         text(g,"ESC to close · key in Controls",x+w-200,fy,0xFF7894AE);
         super.extractRenderState(g);
     }
-    @Override public boolean mouseClicked(Click click,boolean doubleClick){
+    @Override public boolean mouseClicked(MouseButtonEvent click,boolean doubleClick){
         if(click.button()==0){double mx=click.x(),my=click.y();int w=Math.min(PW,width-24),x=px,y=py;
             if(mx>=x+w-104&&mx<=x+w-18&&my>=y+58&&my<=y+82){ItemFinderClient.rescan();return true;}
             if(my>=y+91&&my<=y+113){
