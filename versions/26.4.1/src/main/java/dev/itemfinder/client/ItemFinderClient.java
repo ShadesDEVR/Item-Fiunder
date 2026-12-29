@@ -230,11 +230,19 @@ public final class ItemFinderClient implements ClientModInitializer {
     static int entityColor(Entity entity){return variantColor(entity);}
     static List<String> suggestions(){
         List<String> all=List.of("Blue Axolotl","Pink Axolotl","Cyan Axolotl","Gold Axolotl","Wild Axolotl",
-            "Axolotl","Blue Sheep","Pink Sheep","White Sheep","Black Sheep","Blue Wolf","Black Cat",
-            "Zombie","Skeleton","Creeper","Enderman","Villager","Diamond","Emerald","Ancient Debris","Chest","Barrel");
+            "Axolotl","Blue Sheep","Pink Sheep","White Sheep","Black Sheep","Brown Sheep","Blue Wolf",
+            "Black Cat","White Cat","Zombie","Skeleton","Creeper","Enderman","Villager","Diamond",
+            "Emerald","Ancient Debris","Chest","Barrel");
         if(query.isBlank())return all.subList(0,2);
-        String q=normalize(query);
-        return all.stream().filter(v->normalize(v).contains(q)||q.contains(normalize(v))).limit(2).toList();
+        String[] terms=query.split("[,;]");
+        String q=normalize(terms[terms.length-1]);
+        if(q.isEmpty())return all.subList(0,2);
+        return all.stream().filter(v->{
+            String candidate=normalize(v);
+            return candidate.contains(q)||q.contains(candidate)
+                ||(candidate.endsWith("axolotl")&&q.contains("axo"))
+                ||(candidate.endsWith("sheep")&&q.contains("she"));
+        }).limit(2).toList();
     }
     static void chooseSuggestion(String value){setQuery(value);}
     private static void putEntityResult(String key,SearchResult value){
