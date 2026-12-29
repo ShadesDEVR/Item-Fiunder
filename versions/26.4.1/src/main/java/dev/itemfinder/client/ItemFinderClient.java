@@ -25,6 +25,9 @@ public final class ItemFinderClient implements ClientModInitializer {
     private static String query="";
     private static SearchFilter filter=SearchFilter.ALL;
     private static boolean selectionMode=false,highlightsEnabled=true;
+    private static final int[] OUTLINE_COLORS={0x20D6C7,0xFF5A36,0xFFE04B,0xB56CFF,0x50E36B,0xFFFFFF};
+    private static final String[] OUTLINE_COLOR_NAMES={"CYAN","ORANGE","YELLOW","PURPLE","GREEN","WHITE"};
+    private static int outlineColorIndex=0;
     private static int scanCursor,activeBlockCursor,refreshTicks;
     private static long activeScanChunk=Long.MIN_VALUE;
 
@@ -103,17 +106,17 @@ public final class ItemFinderClient implements ClientModInitializer {
         }
     }
     private static boolean matchesBlock(BlockState s){
-        if(query.isBlank())return false;String n=normalize(query);
-        return normalize(BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath()).contains(n)
-            ||normalize(s.getBlock().getName().getString()).contains(n);
+        if(query.isBlank())return false;
+        return matchesQuery(BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath())
+            ||matchesQuery(s.getBlock().getName().getString());
     }
     private static void scanDroppedItems(Minecraft c){
         if(c.level==null||filter==SearchFilter.BLOCKS||filter==SearchFilter.ENTITIES||query.isBlank())return;
-        String needle=normalize(query);Set<Integer> active=new HashSet<>();
+        Set<Integer> active=new HashSet<>();
         for(Entity e:c.level.entitiesForRendering())if(e instanceof ItemEntity item){
             var stack=item.getItem();if(stack.isEmpty())continue;
             String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(),label=stack.getHoverName().getString();
-            if(normalize(id).contains(needle)||normalize(label).contains(needle)){
+            if(matchesQuery(id)||matchesQuery(label)){
                 active.add(item.getId());
                 putEntityResult("I:"+item.getId(),new SearchResult(item.blockPosition().immutable(),label,"DROPPED ITEM",item.getId()));
             }
@@ -123,11 +126,11 @@ public final class ItemFinderClient implements ClientModInitializer {
     private static void scanEntities(Minecraft c){
         if(c.level==null||filter==SearchFilter.BLOCKS||filter==SearchFilter.ITEMS)return;
         if(query.isBlank()&&filter!=SearchFilter.ENTITIES)return;
-        String needle=normalize(query);Set<Integer> active=new HashSet<>();
+        Set<Integer> active=new HashSet<>();
         for(Entity e:c.level.entitiesForRendering()){
             if(e==c.player||e instanceof Player||e instanceof ItemEntity)continue;
             String id=BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(),label=e.getName().getString();
-            if(needle.isEmpty()||normalize(id).contains(needle)||normalize(label).contains(needle)){
+            if(query.isBlank()||matchesQuery(id)||matchesQuery(label)){
                 active.add(e.getId());
                 putEntityResult("E:"+e.getId(),new SearchResult(e.blockPosition().immutable(),label,"ENTITY",e.getId()));
             }
@@ -143,6 +146,19 @@ public final class ItemFinderClient implements ClientModInitializer {
             &&!matchesBlock(c.level.getBlockState(e.getValue().pos())));
     }
     private static void addResult(String key,SearchResult r){if(!RESULTS.containsKey(key)&&RESULTS.size()<MAX_RESULTS)RESULTS.put(key,r);}
+    private static boolean matchesQuery(String candidate){
+        for(String term:query.split("[,;]")){
+            String needle=normalize(term);
+            if(!needle.isEmpty()&&normalize(candidate).contains(needle))return true;
+        }
+        return false;
+    }
+    static void clearSearch(){setQuery("");}
+    static void cycleOutlineColor(){outlineColorIndex=(outlineColorIndex+1)%OUTLINE_COLORS.length;}
+    static String outlineColorName(){return OUTLINE_COLOR_NAMES[outlineColorIndex];}
+    static float outlineRed(){return ((OUTLINE_COLORS[outlineColorIndex]>>16)&255)/255.0f;}
+    static float outlineGreen(){return ((OUTLINE_COLORS[outlineColorIndex]>>8)&255)/255.0f;}
+    static float outlineBlue(){return (OUTLINE_COLORS[outlineColorIndex]&255)/255.0f;}
     private static String normalize(String s){return s.toLowerCase(Locale.ROOT).replace("_","").replace(" ","").replace("-","");}
     private static long chunkKey(int x,int z){return((long)x<<32)|(z&0xffffffffL);}
     static List<SearchResult> results(){
