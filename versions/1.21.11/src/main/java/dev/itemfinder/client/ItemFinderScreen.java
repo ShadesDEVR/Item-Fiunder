@@ -2,6 +2,7 @@ package dev.itemfinder.client;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
@@ -60,7 +61,8 @@ public final class ItemFinderScreen extends Screen {
         super.render(g,mx,my,dt);
     }
 
-    @Override public boolean mouseClicked(double mx,double my,int button){
+    @Override public boolean mouseClicked(MouseButtonEvent click, boolean doubleClick){
+        double mx=click.x(), my=click.y(); int button=click.button();
         if(button==0){ int w=Math.min(PW,width-24),x=px,y=py;
             if(mx>=x+w-104&&mx<=x+w-18&&my>=y+58&&my<=y+82){ItemFinderClient.rescan();return true;}
             if(my>=y+91&&my<=y+113){
@@ -70,7 +72,7 @@ public final class ItemFinderScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mx,my,button);
+        return super.mouseClicked(click,doubleClick);
     }
     @Override public boolean mouseScrolled(double mx,double my,double h,double v){
         int max=Math.max(0,ItemFinderClient.results().size()-7);
