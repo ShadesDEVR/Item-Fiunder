@@ -25,7 +25,7 @@ public final class ItemFinderClient implements ClientModInitializer {
     private static long activeScanChunk = Long.MIN_VALUE;
 
     @Override public void onInitializeClient() {
-        openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.itemfinder.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_EQUAL, "key.categories.misc"));
+        openKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.itemfinder.open", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_EQUAL, "key.categories.itemfinder"));
         ItemFinderWorldRenderer.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openKey.consumeClick()) client.setScreen(new ItemFinderScreen());
