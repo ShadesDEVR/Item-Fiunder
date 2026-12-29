@@ -13,7 +13,7 @@ public final class ItemFinderScreen extends Screen{
         px=Math.max(12,(width-Math.min(PW,width-24))/2);py=Math.max(12,(height-Math.min(PH,height-24))/2);
         int w=Math.min(PW,width-24);
         searchBox=new EditBox(font,px+18,py+59,w-132,22,Component.literal("Search"));
-        searchBox.setMaxLength(80);searchBox.setHint(Component.literal("Search blocks, items, mobs, entities..."));
+        searchBox.setMaxLength(80);searchBox.setHint(Component.literal("Search multiple names with commas: diamond, zombie, chest..."));
         searchBox.setValue(ItemFinderClient.query());searchBox.setResponder(ItemFinderClient::setQuery);
         addRenderableWidget(searchBox);setFocused(searchBox);searchBox.setFocused(true);
     }
@@ -26,7 +26,7 @@ public final class ItemFinderScreen extends Screen{
         g.fill(0,0,width,height,0x99040A13);g.fill(x,y,x+w,y+h,0xF0121D2C);
         g.fill(x,y,x+w,y+4,0xFF20D6C7);g.fill(x,y+4,x+w,y+5,0xFF2D4258);
         text(g,"ITEM FINDER",x+18,y+15,0xFFFFFFFF);
-        text(g,"Search nearby loaded blocks, drops, mobs and entities",x+18,y+31,0xFF8EA8C2);
+        text(g,"Search blocks, drops and entities · Separate names with commas",x+18,y+31,0xFF8EA8C2);
         text(g,"DEFAULT KEY:  =   ·   Rebind in Options > Controls",x+18,y+45,0xFF6E849C);
         int rx=x+w-104;g.fill(rx,y+58,rx+86,y+82,0xFF244054);text(g,"RESCAN",rx+21,y+66,0xFFBDFBF3);
         String[] tabs={"ALL","BLOCKS","DROPS","ENTITIES"};
