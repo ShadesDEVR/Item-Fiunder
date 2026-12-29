@@ -141,6 +141,7 @@ public final class ItemFinderClient implements ClientModInitializer {
         for (SearchResult r : RESULTS.values()) if (unique.add(r.pos())) { out.add(r.pos()); if (out.size() >= 256) break; }
         return out;
     }
+    static BlockPos radarTarget() { List<SearchResult> found = results(); return found.isEmpty() ? null : found.get(0).pos(); }
     static boolean isSearching() { return !query.isBlank() && !RESULTS.isEmpty(); }
     static String query() { return query; }
     static SearchFilter filter() { return filter; }
