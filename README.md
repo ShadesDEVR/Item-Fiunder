@@ -6,12 +6,15 @@ Client-side Fabric mod to search nearby loaded chunks for blocks, dropped items,
 
 ## Controls
 - Open the panel with `=` by default. Rebind it in **Options → Controls → Item Finder**.
-- Search by block, item, mob, or entity name. The **ENTITIES** tab lists nearby loaded entities even with an empty search.
+- Search for one or multiple names by separating terms with commas or semicolons (for example: `diamond,emerald,zombie`).
+- Use the **Quick Catalog** buttons for common ore, storage, redstone, mob, and animal searches.
 - Choose **ALL**, **BLOCKS**, **DROPS**, or **ENTITIES**.
 - Click rows to select multiple targets. After selecting, only the selected results stay highlighted.
-- **SELECT ALL**, **CLEAR**, and **HIGHLIGHTS ON/OFF** control selection and visibility.
+- **SELECT ALL** selects every current result; **CLEAR SEL** removes selections; **CLEAR SEARCH** empties the search field and resets the results.
+- **HIGHLIGHTS ON/OFF** toggles marker visibility.
+- **COLOR** cycles through cyan, orange, yellow, purple, green, and white outlines for blocks and entities.
 - Results show XYZ coordinates and receive through-wall block outlines or entity bounding boxes.
-- Use **RESCAN** to search again.
+- **RESCAN** restarts the current search.
 
 ## Scan limits
 Searches blocks in chunks already loaded by Minecraft, plus entities currently available to the client. It does not force-load chunks. Items inside unopened chests or other inventories cannot be read by a client-only mod. Other players are excluded from the entity list.
