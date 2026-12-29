@@ -83,9 +83,9 @@ public final class ItemFinderClient implements ClientModInitializer {
             long key = SCAN_CHUNKS.get(scanCursor);
             int cx = (int)(key >> 32), cz = (int)key;
             var level = client.level;
-            int minY = level.getMinY(), height = level.getMaxY() - minY;
+            int minY = level.getMinBuildHeight(), height = level.getMaxBuildHeight() - minY;
             if (height <= 0) { SCANNED_CHUNKS.add(key); scanCursor++; activeScanChunk = Long.MIN_VALUE; activeBlockCursor = 0; continue; }
-            int probeY = Math.max(minY, Math.min(level.getMaxY() - 1, client.player.blockPosition().getY()));
+            int probeY = Math.max(minY, Math.min(level.getMaxBuildHeight() - 1, client.player.blockPosition().getY()));
             if (!level.hasChunkAt(new BlockPos((cx << 4) + 8, probeY, (cz << 4) + 8))) {
                 scanCursor++; activeScanChunk = Long.MIN_VALUE; activeBlockCursor = 0; continue;
             }
