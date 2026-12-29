@@ -5,7 +5,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.ShapeRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -28,7 +28,7 @@ public final class ItemFinderWorldRenderer {
             matrices.pushPose();
             matrices.translate(-camera.x,-camera.y,-camera.z);
             for(BlockPos pos:ItemFinderClient.renderTargets())
-                LevelRenderer.renderLineBox(matrices,lines,new AABB(pos).inflate(0.002),0.12F,0.92F,0.82F,1.0F);
+                ShapeRenderer.renderLineBox(matrices,lines,new AABB(pos).inflate(0.002),0.12F,0.92F,0.82F,1.0F);
             matrices.popPose();
             buffers.endBatch(RenderType.lines());
         } finally { RenderSystem.enableDepthTest(); }
