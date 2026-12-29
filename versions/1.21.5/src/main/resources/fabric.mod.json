@@ -1,0 +1,7 @@
+{
+ "schemaVersion":1,"id":"itemfinder","version":"${version}","name":"Item Finder",
+ "description":"Search nearby loaded chunks for blocks and dropped items with XYZ coordinates and through-wall highlights.",
+ "authors":["Nexus"],"license":"MIT","environment":"client",
+ "entrypoints":{"client":["dev.itemfinder.client.ItemFinderClient"]},
+ "depends":{"fabricloader":">=0.16.0","minecraft":"1.21.5","java":">=21","fabric-api":"*"}
+}
