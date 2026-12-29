@@ -166,9 +166,10 @@ public final class ItemFinderClient implements ClientModInitializer {
         return false;
     }
     private static String variantName(Entity entity){
-        // Variant/color getters differ between entity classes and mappings. Try public
-        // inherited methods first, then declared methods, and prefer serialized enum names.
-        for(String methodName:new String[]{"getVariant","getColor","getPattern","getDyeColor"}){
+        // Different mobs expose their visual color through different getters. Do not
+        // stop at a non-color variant (for example a biome/temperature variant).
+        String fallback="";
+        for(String methodName:new String[]{"getVariant","getColor","getDyeColor","getPattern"}){
             try{
                 java.lang.reflect.Method method=null;
                 try{method=entity.getClass().getMethod(methodName);}
@@ -183,20 +184,32 @@ public final class ItemFinderClient implements ClientModInitializer {
                 method.setAccessible(true);
                 Object value=method.invoke(entity);
                 if(value==null)continue;
+                String candidate="";
                 try{
                     var serialized=value.getClass().getMethod("getSerializedName");
                     Object name=serialized.invoke(value);
-                    if(name!=null)return name.toString().toLowerCase(Locale.ROOT);
+                    if(name!=null)candidate=name.toString();
                 }catch(ReflectiveOperationException|RuntimeException ignored){}
-                try{
-                    var name=value.getClass().getMethod("getName");
-                    Object result=name.invoke(value);
-                    if(result!=null)return result.toString().toLowerCase(Locale.ROOT);
-                }catch(ReflectiveOperationException|RuntimeException ignored){}
-                return value.toString().toLowerCase(Locale.ROOT);
+                if(candidate.isBlank()){
+                    try{
+                        var name=value.getClass().getMethod("getName");
+                        Object result=name.invoke(value);
+                        if(result!=null)candidate=result.toString();
+                    }catch(ReflectiveOperationException|RuntimeException ignored){}
+                }
+                if(candidate.isBlank())candidate=value.toString();
+                candidate=normalize(candidate);
+                if(fallback.isEmpty())fallback=candidate;
+                if(isKnownColor(candidate))return candidate;
             }catch(ReflectiveOperationException|RuntimeException ignored){}
         }
-        return "";
+        return fallback;
+    }
+    private static boolean isKnownColor(String value){
+        for(String color:new String[]{"blue","pink","lucy","cyan","gold","yellow","wild","brown",
+                "white","black","red","green","gray","grey","purple","magenta","orange"})
+            if(value.equals(color)||value.endsWith(color))return true;
+        return false;
     }
     private static int variantColor(Entity entity){
         String v=variantName(entity);
