@@ -99,7 +99,7 @@ public final class ItemFinderClient implements ClientModInitializer {
                 int index=activeBlockCursor++,lx=index/(16*height),rem=index%(16*height);
                 int lz=rem/height,y=minY+rem%height;BlockPos p=new BlockPos((cx<<4)+lx,y,(cz<<4)+lz);
                 BlockState state=level.getBlockState(p);
-                if(matchesBlock(state))addResult("B:"+p,new SearchResult(p.immutable(),state.getBlock().getName().getString(),"BLOCK",-1));
+                if(matchesBlock(state))addResult("B:"+p,new SearchResult(p.immutable(),state.getBlock().getName().getString(),"BLOCK",-1,OUTLINE_COLORS[outlineColorIndex]));
             }
             remaining-=slice;
             if(activeBlockCursor>=total){SCANNED_CHUNKS.add(k);scanCursor++;activeScanChunk=Long.MIN_VALUE;activeBlockCursor=0;}
@@ -118,7 +118,7 @@ public final class ItemFinderClient implements ClientModInitializer {
             String id=BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(),label=stack.getHoverName().getString();
             if(matchesQuery(id)||matchesQuery(label)){
                 active.add(item.getId());
-                putEntityResult("I:"+item.getId(),new SearchResult(item.blockPosition().immutable(),label,"DROPPED ITEM",item.getId()));
+                putEntityResult("I:"+item.getId(),new SearchResult(item.blockPosition().immutable(),label,"DROPPED ITEM",item.getId(),OUTLINE_COLORS[outlineColorIndex]));
             }
         }
         RESULTS.entrySet().removeIf(e->e.getValue().type().equals("DROPPED ITEM")&&!active.contains(e.getValue().entityId()));
@@ -130,13 +130,75 @@ public final class ItemFinderClient implements ClientModInitializer {
         for(Entity e:c.level.entitiesForRendering()){
             if(e==c.player||e instanceof Player||e instanceof ItemEntity)continue;
             String id=BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getPath(),label=e.getName().getString();
-            if(query.isBlank()||matchesQuery(id)||matchesQuery(label)){
+            if(query.isBlank()||matchesEntityQuery(e,id,label)){
                 active.add(e.getId());
-                putEntityResult("E:"+e.getId(),new SearchResult(e.blockPosition().immutable(),label,"ENTITY",e.getId()));
+                putEntityResult("E:"+e.getId(),new SearchResult(e.blockPosition().immutable(),label,"ENTITY",e.getId(),variantColor(e)));
             }
         }
         RESULTS.entrySet().removeIf(e->e.getValue().type().equals("ENTITY")&&!active.contains(e.getValue().entityId()));
     }
+
+    private static boolean matchesEntityQuery(Entity entity,String id,String label){
+        String variant=variantName(entity);
+        for(String term:query.split("[,;]")){
+            String needle=normalize(term);
+            if(needle.isEmpty())continue;
+            if(normalize(id).contains(needle)||normalize(label).contains(needle))return true;
+            String species=normalize(id);
+            if(needle.contains(species)){
+                String requested=needle.replace(species,"");
+                if(requested.isEmpty()||variantMatches(variant,requested))return true;
+            }
+            String named=normalize(label);
+            if(!named.isEmpty()&&needle.contains(named)){
+                String requested=needle.replace(named,"");
+                if(requested.isEmpty()||variantMatches(variant,requested))return true;
+            }
+        }
+        return false;
+    }
+    private static boolean variantMatches(String variant,String requested){
+        String v=normalize(variant);
+        if(v.isEmpty())return false;
+        if(v.equals(requested)||v.contains(requested)||requested.contains(v))return true;
+        if(v.equals("lucy")&&requested.equals("pink"))return true;
+        if(v.equals("wild")&&requested.equals("brown"))return true;
+        return false;
+    }
+    private static String variantName(Entity entity){
+        for(String methodName:new String[]{"getVariant","getColor","getPattern"}){
+            try{
+                var method=entity.getClass().getMethod(methodName);
+                Object value=method.invoke(entity);
+                if(value!=null)return value.toString().toLowerCase(Locale.ROOT);
+            }catch(ReflectiveOperationException|RuntimeException ignored){}
+        }
+        return "";
+    }
+    private static int variantColor(Entity entity){
+        String v=variantName(entity);
+        if(v.contains("blue"))return 0xFF368CFF;
+        if(v.contains("lucy")||v.contains("pink"))return 0xFFFF82C8;
+        if(v.contains("cyan"))return 0xFF38E4E8;
+        if(v.contains("gold")||v.contains("yellow"))return 0xFFFFD34E;
+        if(v.contains("wild")||v.contains("brown"))return 0xFFB77A45;
+        if(v.contains("white"))return 0xFFF4F4F4;
+        if(v.contains("black"))return 0xFF34343B;
+        if(v.contains("red"))return 0xFFFF4545;
+        if(v.contains("green"))return 0xFF54D66B;
+        if(v.contains("gray")||v.contains("grey"))return 0xFF9AA3AD;
+        return OUTLINE_COLORS[outlineColorIndex];
+    }
+    static int entityColor(Entity entity){return variantColor(entity);}
+    static List<String> suggestions(){
+        List<String> all=List.of("Blue Axolotl","Pink Axolotl","Cyan Axolotl","Gold Axolotl","Wild Axolotl",
+            "Axolotl","Blue Sheep","Pink Sheep","White Sheep","Black Sheep","Blue Wolf","Black Cat",
+            "Zombie","Skeleton","Creeper","Enderman","Villager","Diamond","Emerald","Ancient Debris","Chest","Barrel");
+        if(query.isBlank())return all.subList(0,2);
+        String q=normalize(query);
+        return all.stream().filter(v->normalize(v).contains(q)||q.contains(normalize(v))).limit(2).toList();
+    }
+    static void chooseSuggestion(String value){setQuery(value);}
     private static void putEntityResult(String key,SearchResult value){
         if(RESULTS.containsKey(key)||RESULTS.size()<MAX_RESULTS)RESULTS.put(key,value);
     }
@@ -204,5 +266,5 @@ public final class ItemFinderClient implements ClientModInitializer {
         ALL("ALL"),BLOCKS("BLOCKS"),ITEMS("DROPS"),ENTITIES("ENTITIES");
         private final String label;SearchFilter(String s){label=s;}String label(){return label;}
     }
-    record SearchResult(BlockPos pos,String name,String type,int entityId){}
+    record SearchResult(BlockPos pos,String name,String type,int entityId,int color){}
 }
