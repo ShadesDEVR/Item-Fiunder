@@ -86,7 +86,7 @@ public final class ItemFinderWorldRenderer {
         for (var entity : ItemFinderClient.renderEntityTargets()) {
             AABB box=entity.getBoundingBox().inflate(0.045);
             float x1=(float)box.minX,y1=(float)box.minY,z1=(float)box.minZ,x2=(float)box.maxX,y2=(float)box.maxY,z2=(float)box.maxZ,t=0.035f;
-            addBox(pose,buffer,x1,y1,z1,x2,y2,z2,1f,0.38f,0.08f,0.14f);
+            addBox(pose,buffer,x1,y1,z1,x2,y2,z2,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.14f);
             addBox(pose,buffer,x1,y1,z1,x2,y1+t,z1+t,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
             addBox(pose,buffer,x1,y2-t,z1,x2,y2,z1+t,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
             addBox(pose,buffer,x1,y1,z2-t,x2,y1+t,z2,ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),0.98f);
