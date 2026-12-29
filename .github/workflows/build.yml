@@ -1,0 +1,31 @@
+name: Build Item Finder
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.21.11"
+            java: "21"
+          - minecraft: "26.4.1"
+            java: "25"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: \${{ matrix.java }}
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Item Finder for Minecraft \${{ matrix.minecraft }}
+        working-directory: versions/\${{ matrix.minecraft }}
+        run: gradle build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Item-Finder-\${{ matrix.minecraft }}
+          path: versions/\${{ matrix.minecraft }}/build/libs/*.jar
+          if-no-files-found: error
