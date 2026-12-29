@@ -32,7 +32,10 @@ public final class ItemFinderScreen extends Screen{
         int rx=x+w-104;g.fill(rx,y+58,rx+86,y+82,0xFF244054);text(g,"RESCAN",rx+21,y+66,0xFFBDFBF3);
         List<String> hints=ItemFinderClient.suggestions();
         text(g,"SUGGESTIONS",x+18,y+85,0xFF6F8DA7);
-        for(int i=0;i<hints.size();i++){int sx=x+112+i*184;g.fill(sx,y+81,sx+174,y+105,0xFF20394C);text(g,hints.get(i),sx+8,y+88,0xFFBDFBF3);}
+        int suggestionWidth=Math.max(48,(w-140)/2);
+        for(int i=0;i<hints.size();i++){int sx=x+112+i*(suggestionWidth+8);g.fill(sx,y+81,sx+suggestionWidth,y+105,0xFF20394C);
+            String hint=hints.get(i);while(!hint.isEmpty()&&font.width(hint)>suggestionWidth-12)hint=hint.substring(0,hint.length()-1);
+            text(g,hint,sx+6,y+88,0xFFBDFBF3);}
         String[] tabs={"ALL","BLOCKS","DROPS","ENTITIES"};
         for(int i=0;i<4;i++){int tx=x+18+i*90;boolean active=ItemFinderClient.filter().label().equals(tabs[i]);
             g.fill(tx,y+112,tx+82,y+134,active?0xFF176B6A:0xFF1B2B3C);text(g,tabs[i],tx+22,y+119,active?0xFFFFFFFF:0xFF91A8BD);}
@@ -76,7 +79,9 @@ public final class ItemFinderScreen extends Screen{
         if(button==0){
             int w=Math.min(PW,width-24),x=px,y=py;
             if(mx>=x+w-104&&mx<=x+w-18&&my>=y+58&&my<=y+82){ItemFinderClient.rescan();return true;}
-            if(my>=y+81&&my<=y+105){List<String> hints=ItemFinderClient.suggestions();for(int i=0;i<hints.size();i++){int sx=x+112+i*184;if(mx>=sx&&mx<=sx+174){ItemFinderClient.chooseSuggestion(hints.get(i));if(searchBox!=null)searchBox.setValue(hints.get(i));return true;}}}
+            if(my>=y+81&&my<=y+105){List<String> hints=ItemFinderClient.suggestions();int suggestionWidth=Math.max(48,(w-140)/2);
+                for(int i=0;i<hints.size();i++){int sx=x+112+i*(suggestionWidth+8);if(mx>=sx&&mx<=sx+suggestionWidth){
+                    ItemFinderClient.chooseSuggestion(hints.get(i));if(searchBox!=null){searchBox.setValue(hints.get(i));searchBox.setFocused(true);setFocused(searchBox);}return true;}}}
             if(my>=y+112&&my<=y+134){
                 if(mx>=x+18&&mx<=x+100)ItemFinderClient.setFilter(ItemFinderClient.SearchFilter.ALL);
                 if(mx>=x+108&&mx<=x+190)ItemFinderClient.setFilter(ItemFinderClient.SearchFilter.BLOCKS);
