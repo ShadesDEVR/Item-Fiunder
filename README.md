@@ -20,4 +20,6 @@ Client-side Fabric mod to search nearby loaded chunks for blocks, dropped items,
 Searches blocks in chunks already loaded by Minecraft, plus entities currently available to the client. It does not force-load chunks. Items inside unopened chests or other inventories cannot be read by a client-only mod. Other players are excluded from the entity list.
 
 ## Builds
+
+Latest source includes the clickable catalog and configurable outline palette.
 CI targets Minecraft **1.21.1**, **1.21.4**, **1.21.5**, **1.21.8**, **1.21.11**, and **26.4.1**. Download the JAR matching your Minecraft version from GitHub Actions artifacts.
