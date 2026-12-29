@@ -21,8 +21,8 @@ public final class ItemFinderWorldRenderer{
   GlStateManager._disableDepthTest();
   try{
    m.pushPose();m.translate(-camera.x,-camera.y,-camera.z);
-   for(BlockPos p:ItemFinderClient.renderTargets())ShapeRenderer.renderLineBox(m,lines,new AABB(p).inflate(.002),.12f,.92f,.82f,1f);
-   for(var e:ItemFinderClient.renderEntityTargets())ShapeRenderer.renderLineBox(m,lines,e.getBoundingBox().inflate(.045),1f,.46f,.12f,1f);
+   for(BlockPos p:ItemFinderClient.renderTargets())ShapeRenderer.renderLineBox(m,lines,new AABB(p).inflate(.002),ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),1f);
+   for(var e:ItemFinderClient.renderEntityTargets())ShapeRenderer.renderLineBox(m,lines,e.getBoundingBox().inflate(.045),ItemFinderClient.outlineRed(),ItemFinderClient.outlineGreen(),ItemFinderClient.outlineBlue(),1f);
    m.popPose();buffers.endBatch(RenderType.lines());
   }finally{GlStateManager._enableDepthTest();}
  }
