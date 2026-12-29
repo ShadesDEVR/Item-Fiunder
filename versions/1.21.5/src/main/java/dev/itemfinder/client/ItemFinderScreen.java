@@ -99,7 +99,7 @@ public final class ItemFinderScreen extends Screen{
                 return true;
             }
             int top=y+204;
-            if(mx>=x+18&&mx<=x+w-18&&my>=top&&my<y+h-34){
+            if(mx>=x+18&&mx<=x+w-18&&my>=top&&my<y+Math.min(PH,height-24)-34){
                 int index=scroll+(int)((my-top)/RH);List<ItemFinderClient.SearchResult> rs=ItemFinderClient.results();
                 if(index>=0&&index<rs.size())ItemFinderClient.toggleSelection(rs.get(index));
                 return true;
