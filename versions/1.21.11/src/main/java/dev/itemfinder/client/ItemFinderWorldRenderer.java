@@ -27,6 +27,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -82,6 +83,19 @@ public final class ItemFinderWorldRenderer {
         }
 
         // A narrow beacon-like column marks the strongest detected cluster.
+        for (var entity : ItemFinderClient.renderEntityTargets()) {
+            AABB box=entity.getBoundingBox().inflate(0.045);
+            float x1=(float)box.minX,y1=(float)box.minY,z1=(float)box.minZ,x2=(float)box.maxX,y2=(float)box.maxY,z2=(float)box.maxZ,t=0.035f;
+            addBox(pose,buffer,x1,y1,z1,x2,y2,z2,1f,0.38f,0.08f,0.14f);
+            addBox(pose,buffer,x1,y1,z1,x2,y1+t,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x1,y2-t,z1,x2,y2,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x1,y1,z2-t,x2,y1+t,z2,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x1,y2-t,z2-t,x2,y2,z2,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x1,y1,z1,x1+t,y2,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x2-t,y1,z1,x2,y2,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x1,y1,z2-t,x1+t,y2,z2,1f,0.48f,0.12f,0.98f);
+            addBox(pose,buffer,x2-t,y1,z2-t,x2,y2,z2,1f,0.48f,0.12f,0.98f);
+        }
         var target = ItemFinderClient.radarTarget();
         if (target != null) {
             double top = Math.min(client.level.getMaxY(), target.getY() + 160);

@@ -21,6 +21,7 @@ import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTerrainRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelTranslucentRenderContext;
@@ -78,6 +79,20 @@ public final class ItemFinderWorldRenderer {
             addBox(matrix,buffer,pos.getX()+1-t,pos.getY(),pos.getZ(),pos.getX()+1,pos.getY()+1,pos.getZ()+t,r,g,b,.95f);
             addBox(matrix,buffer,pos.getX(),pos.getY(),pos.getZ()+1-t,pos.getX()+t,pos.getY()+1,pos.getZ()+1,r,g,b,.95f);
             addBox(matrix,buffer,pos.getX()+1-t,pos.getY(),pos.getZ()+1-t,pos.getX()+1,pos.getY()+1,pos.getZ()+1,r,g,b,.95f);
+        }
+        for (var entity : ItemFinderClient.renderEntityTargets()) {
+            AABB box=entity.getBoundingBox().inflate(0.045);
+            double x1=box.minX,y1=box.minY,z1=box.minZ,x2=box.maxX,y2=box.maxY,z2=box.maxZ;
+            float t=0.035f;
+            addBox(matrix,buffer,x1,y1,z1,x2,y2,z2,1f,0.38f,0.08f,0.14f);
+            addBox(matrix,buffer,x1,y1,z1,x2,y1+t,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(matrix,buffer,x1,y2-t,z1,x2,y2,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(matrix,buffer,x1,y1,z2-t,x2,y1+t,z2,1f,0.48f,0.12f,0.98f);
+            addBox(matrix,buffer,x1,y2-t,z2-t,x2,y2,z2,1f,0.48f,0.12f,0.98f);
+            addBox(matrix,buffer,x1,y1,z1,x1+t,y2,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(matrix,buffer,x2-t,y1,z1,x2,y2,z1+t,1f,0.48f,0.12f,0.98f);
+            addBox(matrix,buffer,x1,y1,z2-t,x1+t,y2,z2,1f,0.48f,0.12f,0.98f);
+            addBox(matrix,buffer,x2-t,y1,z2-t,x2,y2,z2,1f,0.48f,0.12f,0.98f);
         }
         var target = ItemFinderClient.radarTarget();
         if (target != null) {

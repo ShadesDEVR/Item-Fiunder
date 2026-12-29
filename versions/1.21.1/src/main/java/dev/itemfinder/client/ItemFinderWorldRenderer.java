@@ -11,26 +11,19 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
-public final class ItemFinderWorldRenderer {
-    private ItemFinderWorldRenderer() {}
-    public static void register() { WorldRenderEvents.LAST.register(ItemFinderWorldRenderer::render); }
-    private static void render(WorldRenderContext context) {
-        Minecraft client=Minecraft.getInstance();
-        if(client.level==null||client.player==null||!ItemFinderClient.isSearching()) return;
-        PoseStack matrices=context.matrixStack();
-        if(matrices==null) return;
-        Vec3 camera=context.camera().getPosition();
-        MultiBufferSource.BufferSource buffers=client.renderBuffers().bufferSource();
-        VertexConsumer lines=buffers.getBuffer(RenderType.lines());
-        RenderSystem.disableDepthTest();
-        try {
-            matrices.pushPose();
-            matrices.translate(-camera.x,-camera.y,-camera.z);
-            for(BlockPos pos:ItemFinderClient.renderTargets())
-                LevelRenderer.renderLineBox(matrices,lines,new AABB(pos).inflate(0.002),0.12F,0.92F,0.82F,1.0F);
-            matrices.popPose();
-            buffers.endBatch(RenderType.lines());
-        } finally { RenderSystem.enableDepthTest(); }
-    }
+public final class ItemFinderWorldRenderer{
+ private ItemFinderWorldRenderer(){}
+ public static void register(){WorldRenderEvents.LAST.register(ItemFinderWorldRenderer::render);}
+ private static void render(WorldRenderContext c){
+  Minecraft client=Minecraft.getInstance();if(client.level==null||client.player==null||!ItemFinderClient.isSearching())return;
+  PoseStack m=c.matrixStack();if(m==null)return;Vec3 camera=c.camera().getPosition();
+  MultiBufferSource.BufferSource buffers=client.renderBuffers().bufferSource();VertexConsumer lines=buffers.getBuffer(RenderType.lines());
+  RenderSystem.disableDepthTest();
+  try{
+   m.pushPose();m.translate(-camera.x,-camera.y,-camera.z);
+   for(BlockPos p:ItemFinderClient.renderTargets())LevelRenderer.renderLineBox(m,lines,new AABB(p).inflate(.002),.12f,.92f,.82f,1f);
+   for(var e:ItemFinderClient.renderEntityTargets())LevelRenderer.renderLineBox(m,lines,e.getBoundingBox().inflate(.045),1f,.46f,.12f,1f);
+   m.popPose();buffers.endBatch(RenderType.lines());
+  }finally{RenderSystem.enableDepthTest();}
+ }
 }
